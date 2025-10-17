@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Performance Dashboard - Kynes Technology vs Bharat Electronics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .metric-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dasharray 0.35s;
+            transform-origin: 50% 50%;
+        }
+        
+        .tab-active {
+            background: linear-gradient(135deg, #007BFF 0%, #0056b3 100%);
+            color: white;
+        }
+        
+        .tab-inactive {
+            background: #f8f9fa;
+            color: #6c757d;
+        }
+        
+        .sparkline {
+            width: 100%;
+            height: 40px;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 50%, #581c87 100%);
+        }
+        
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header Section -->
+    <header class="hero-section text-white py-6 shadow-lg">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-line text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">Financial Performance Dashboard</h1>
+                        <p class="text-blue-200">Kynes Technology Ltd vs Bharat Electronics Ltd</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <select id="yearFilter" class="bg-white/20 text-white rounded-lg px-4 py-2 border border-white/30">
+                        <option value="all">All Years</option>
+                        <option value="2025">FY 2025</option>
+                        <option value="2024">FY 2024</option>
+                        <option value="2023">FY 2023</option>
+                        <option value="2022">FY 2022</option>
+                    </select>
+                    <button id="exportBtn" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg border border-white/30 transition-colors">
+                        <i class="fas fa-download mr-2"></i>Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Executive Summary Panel -->
+    <section class="py-8 fade-in">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Executive Summary</h2>
+            
+            <!-- Health Score Gauge -->
+            <div class="flex justify-center mb-8">
+                <div class="bg-white rounded-2xl shadow-xl p-8 card-hover">
+                    <div class="text-center">
+                        <h3 class="text-xl font-semibold text-gray-700 mb-4">Composite Health Score</h3>
+                        <div class="relative w-32 h-32 mx-auto">
+                            <svg class="w-32 h-32 progress-ring">
+                                <circle cx="64" cy="64" r="56" stroke="#e5e7eb" stroke-width="8" fill="transparent"/>
+                                <circle id="healthScoreCircle" cx="64" cy="64" r="56" stroke="#007BFF" stroke-width="8" 
+                                        fill="transparent" stroke-linecap="round" stroke-dasharray="0 351.86"/>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="text-center">
+                                    <div id="healthScoreValue" class="text-3xl font-bold text-blue-600">78</div>
+                                    <div class="text-sm text-gray-500">/ 100</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">vs Bharat Electronics: 85</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Revenue Growth -->
+                <div class="metric-card rounded-xl p-6 card-hover cursor-pointer" onclick="highlightMetric('revenue')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-chart-line text-blue-600 text-xl"></i>
+                        </div>
+                        <span class="text-green-500 text-sm font-medium">↗ 50.3%</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm font-medium">Revenue Growth</h3>
+                    <p class="text-2xl font-bold text-gray-800">₹1,915 Cr</p>
+                    <div class="mt-2">
+                        <canvas id="revenueSparkline" class="sparkline"></canvas>
+                    </div>
+                </div>
+
+                <!-- Net Income -->
+                <div class="metric-card rounded-xl p-6 card-hover cursor-pointer" onclick="highlightMetric('profit')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-coins text-green-600 text-xl"></i>
+                        </div>
+                        <span class="text-green-500 text-sm font-medium">↗ 66.5%</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm font-medium">Net Income</h3>
+                    <p class="text-2xl font-bold text-gray-800">₹210 Cr</p>
+                    <p class="text-sm text-gray-500">11.0% margin</p>
+                    <div class="mt-2">
+                        <canvas id="profitSparkline" class="sparkline"></canvas>
+                    </div>
+                </div>
+
+                <!-- ROE -->
+                <div class="metric-card rounded-xl p-6 card-hover cursor-pointer" onclick="highlightMetric('roe')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-percentage text-purple-600 text-xl"></i>
+                        </div>
+                        <span class="text-red-500 text-sm font-medium">↘ 41.5%</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm font-medium">Return on Equity</h3>
+                    <p class="text-2xl font-bold text-gray-800">8.7%</p>
+                    <p class="text-sm text-gray-500">3-point DuPont</p>
+                    <div class="mt-2">
+                        <canvas id="roeSparkline" class="sparkline"></canvas>
+                    </div>
+                </div>
+
+                <!-- Current Ratio -->
+                <div class="metric-card rounded-xl p-6 card-hover cursor-pointer" onclick="highlightMetric('liquidity')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-tint text-orange-600 text-xl"></i>
+                        </div>
+                        <span class="text-red-500 text-sm font-medium">↘ 56.7%</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm font-medium">Current Ratio</h3>
+                    <p class="text-2xl font-bold text-gray-800">3.41</p>
+                    <p class="text-sm text-gray-500">Strong liquidity</p>
+                    <div class="mt-2">
+                        <canvas id="liquiditySparkline" class="sparkline"></canvas>
+                    </div>
+                </div>
+
+                <!-- Total Assets -->
+                <div class="metric-card rounded-xl p-6 card-hover cursor-pointer" onclick="highlightMetric('assets')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-building text-indigo-600 text-xl"></i>
+                        </div>
+                        <span class="text-green-500 text-sm font-medium">↗ 21.0%</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm font-medium">Total Assets</h3>
+                    <p class="text-2xl font-bold text-gray-800">₹3,257 Cr</p>
+                    <div class="mt-2">
+                        <canvas id="assetsSparkline" class="sparkline"></canvas>
+                    </div>
+                </div>
+
+                <!-- Operating Cash Flow -->
+                <div class="metric-card rounded-xl p-6 card-hover cursor-pointer" onclick="highlightMetric('cashflow')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-money-bill-wave text-teal-600 text-xl"></i>
+                        </div>
+                        <span class="text-green-500 text-sm font-medium">↗ 163.1%</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm font-medium">Operating Cash Flow</h3>
+                    <p class="text-2xl font-bold text-gray-800">₹65 Cr</p>
+                    <div class="mt-2">
+                        <canvas id="cashflowSparkline" class="sparkline"></canvas>
+                    </div>
+                </div>
+
+                <!-- Debt-to-Equity -->
+                <div class="metric-card rounded-xl p-6 card-hover cursor-pointer" onclick="highlightMetric('solvency')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-balance-scale text-red-600 text-xl"></i>
+                        </div>
+                        <span class="text-red-500 text-sm font-medium">↗ 113.7%</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm font-medium">Debt-to-Equity</h3>
+                    <p class="text-2xl font-bold text-gray-800">0.23</p>
+                    <p class="text-sm text-gray-500">Conservative leverage</p>
+                    <div class="mt-2">
+                        <canvas id="solvencySparkline" class="sparkline"></canvas>
+                    </div>
+                </div>
+
+                <!-- Gross Margin -->
+                <div class="metric-card rounded-xl p-6 card-hover cursor-pointer" onclick="highlightMetric('margin')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-chart-pie text-yellow-600 text-xl"></i>
+                        </div>
+                        <span class="text-green-500 text-sm font-medium">↗ 20.1%</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm font-medium">Gross Margin</h3>
+                    <p class="text-2xl font-bold text-gray-800">19.5%</p>
+                    <div class="mt-2">
+                        <canvas id="marginSparkline" class="sparkline"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trend Analysis Section -->
+    <section class="py-8 bg-gray-100">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Trend Analysis</h2>
+            
+            <!-- Tab Navigation -->
+            <div class="flex flex-wrap justify-center mb-8 space-x-2">
+                <button class="tab-btn tab-active px-6 py-3 rounded-lg font-medium transition-all" data-tab="liquidity">
+                    <i class="fas fa-tint mr-2"></i>Liquidity
+                </button>
+                <button class="tab-btn tab-inactive px-6 py-3 rounded-lg font-medium transition-all" data-tab="solvency">
+                    <i class="fas fa-shield-alt mr-2"></i>Solvency
+                </button>
+                <button class="tab-btn tab-inactive px-6 py-3 rounded-lg font-medium transition-all" data-tab="profitability">
+                    <i class="fas fa-chart-line mr-2"></i>Profitability
+                </button>
+                <button class="tab-btn tab-inactive px-6 py-3 rounded-lg font-medium transition-all" data-tab="efficiency">
+                    <i class="fas fa-sync-alt mr-2"></i>Efficiency
+                </button>
+                <button class="tab-btn tab-inactive px-6 py-3 rounded-lg font-medium transition-all" data-tab="dupont">
+                    <i class="fas fa-project-diagram mr-2"></i>DuPont Analysis
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div id="tabContent" class="bg-white rounded-2xl shadow-xl p-8">
+                <!-- Liquidity Tab Content -->
+                <div id="liquidity" class="tab-content">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Liquidity Ratios Trend</h3>
+                            <div id="liquidityChart" style="height: 400px;"></div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Cash Position Analysis</h3>
+                            <div id="cashAnalysisChart" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h3 class="text-xl font-semibold mb-4">Liquidity Heatmap</h3>
+                        <div id="liquidityHeatmap" style="height: 300px;"></div>
+                    </div>
+                </div>
+
+                <!-- Solvency Tab Content -->
+                <div id="solvency" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Debt-to-Equity Trend</h3>
+                            <div id="debtEquityChart" style="height: 400px;"></div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Interest Coverage</h3>
+                            <div id="interestCoverageChart" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profitability Tab Content -->
+                <div id="profitability" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Profit Margins Evolution</h3>
+                            <div id="profitMarginsChart" style="height: 400px;"></div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">ROA vs ROE Comparison</h3>
+                            <div id="roaRoeChart" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Efficiency Tab Content -->
+                <div id="efficiency" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Asset Turnover Analysis</h3>
+                            <div id="assetTurnoverChart" style="height: 400px;"></div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Working Capital Ratios</h3>
+                            <div id="workingCapitalChart" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DuPont Tab Content -->
+                <div id="dupont" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">3-Point DuPont Analysis</h3>
+                            <div id="dupont3Chart" style="height: 400px;"></div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">5-Point DuPont Breakdown</h3>
+                            <div id="dupont5Chart" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Peer Comparison Section -->
+    <section class="py-8">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Peer Comparison</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Revenue Comparison -->
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <h3 class="text-xl font-semibold mb-4">Revenue Growth Comparison</h3>
+                    <div id="revenueComparisonChart" style="height: 400px;"></div>
+                </div>
+
+                <!-- Profitability Comparison -->
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <h3 class="text-xl font-semibold mb-4">Profitability Metrics</h3>
+                    <div id="profitabilityComparisonChart" style="height: 400px;"></div>
+                </div>
+
+                <!-- Efficiency Comparison -->
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <h3 class="text-xl font-semibold mb-4">Asset Turnover Comparison</h3>
+                    <div id="efficiencyComparisonChart" style="height: 400px;"></div>
+                </div>
+
+                <!-- Competitive Scorecard -->
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <h3 class="text-xl font-semibold mb-4">Competitive Scorecard</h3>
+                    <div id="scorecardTable" class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2">Metric</th>
+                                    <th class="text-center py-2">Kynes</th>
+                                    <th class="text-center py-2">BEL</th>
+                                    <th class="text-center py-2">Winner</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scorecardBody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-gray-300">© 2025 Financial Performance Dashboard. Data sources: Company financial statements.</p>
+            <p class="text-gray-400 text-sm mt-2">Analysis period: FY 2022-2025 | Currency: INR (₹ Crores)</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

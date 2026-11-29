@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/project-mark.svg" alt="Kaynes Technology Financial Dashboard project mark" width="112">
+  <img src="docs/readme/project-art.webp" alt="Financial ledger with two dials for company comparison" width="220">
 </p>
 
 <h1 align="center">Kaynes Technology Financial Dashboard</h1>
